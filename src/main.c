@@ -200,9 +200,14 @@ void add_icon(Window w, int cmode)
 
   /* Start embedding cycle */
   if (!xembed_check_support(ti)) goto embedding_failed;
-  if (ti->is_xembed_supported)
+  if (ti->is_xembed_supported) {
+    /* Start listening for property changes before reading the mapped state.
+     * Otherwise an icon that updates _XEMBED_INFO after it is read here, but
+     * before embedder_embed selects PropertyChangeMask, is never noticed and
+     * stays hidden (or shown) until it touches the property again. */
+    XSelectInput(tray_data.dpy, ti->wid, PropertyChangeMask);
     ti->is_visible = xembed_get_mapped_state(ti);
-  else
+  } else
     ti->is_visible = True;
   if (ti->is_visible) {
     if (!embedder_reset_size(ti)) goto embedding_failed;
