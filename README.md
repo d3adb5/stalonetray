@@ -47,6 +47,12 @@ On Fedora run:
 sudo dnf install stalonetray
 ```
 
+On openSUSE Tumbleweed run:
+
+```sh
+sudo zypper install stalonetray
+```
+
 ## Building from source
 
 Stalonetray uses [Meson](https://mesonbuild.com/). Refer to the `meson.options`
