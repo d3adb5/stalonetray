@@ -9,6 +9,7 @@
 
 #include <X11/Xlib.h>
 #include <X11/Xutil.h>
+#include <string.h>
 
 #include "icons.h"
 
@@ -36,8 +37,9 @@ struct TrayIcon *icon_list_new(Window wid, int cmode)
     return NULL;
   }
   new_icon->wid = wid;
-  new_icon->l.wnd_sz.x = 0;
-  new_icon->l.wnd_sz.y = 0;
+  memset(&new_icon->l, 0, sizeof(new_icon->l));
+  new_icon->l.grd_rect.x = new_icon->l.grd_rect.y = -1;
+  new_icon->l.grd_rect.w = new_icon->l.grd_rect.h = -1;
   new_icon->mid_parent = None;
   new_icon->cmode = cmode;
   new_icon->is_embedded = False;
@@ -216,7 +218,7 @@ void icon_list_sort(IconCmpFunc cmp)
     /* Find the least element and move it to temporary list */
     cur = icons_head;
     for (tmp = icons_head; tmp != NULL; tmp = tmp->next)
-      if (cmp(tmp, cur) > 0) cur = tmp;
+      if (cmp(tmp, cur) >= 0) cur = tmp; /* >=: keep equal icons in order */
     LIST_DEL_ITEM(icons_head, cur);
     LIST_ADD_ITEM(new_head, cur);
   }

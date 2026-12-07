@@ -556,8 +556,18 @@ struct IconPlacement *grid_find_placement(struct TrayIcon *ti)
 
 int trayicon_cmp_func(struct TrayIcon *ti1, struct TrayIcon *ti2)
 {
-  return (!ti2->is_layed_out && ti1->is_layed_out)
-      || compare_points(ti2->l.grd_rect, ti1->l.grd_rect);
+  /* This must be a proper total preorder, because icon_list_sort() is a
+   * selection sort and a non-transitive comparison makes it silently produce
+   * a list that is not in grid order. Laid-out icons sort after (greater
+   * than) icons that are not laid out; among laid-out icons the grid
+   * position decides (row-major, like compare_points). Icons that are not
+   * laid out (hidden, ignored, or overflowing) compare equal to each other:
+   * their grd_rect is stale or never initialised and must not be looked at. */
+  if (ti1->is_layed_out != ti2->is_layed_out) return ti1->is_layed_out ? 1 : -1;
+  if (!ti1->is_layed_out) return 0;
+  if (compare_points(ti2->l.grd_rect, ti1->l.grd_rect)) return 1;
+  if (compare_points(ti1->l.grd_rect, ti2->l.grd_rect)) return -1;
+  return 0;
 }
 
 int grid_add_wrapper(struct TrayIcon *ti)
